@@ -26,16 +26,6 @@ Everything about UAD-ng (and related stuff) can be found on the Wiki, such as:
 
 UAD-ng does not collect or transmit any user data. The only external connections are `GET` requests to GitHub for fetching the [package list](https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation/blob/main/resources/assets/uad_lists.json) ([src/core/uad_lists.rs](src/core/uad_lists.rs)) and checking for updates ([src/core/update.rs](src/core/update.rs)).
 
-## Contact
-
-**For real-time communication and support, consider joining our Discord guild:**
-
-[<img width=64em alt="Discord symbol" src=./resources/images/icon_clyde_blurple.svg>](https://discord.gg/CzwbMCPEZa)
-
-**If you prefer using Matrix, we have a bridge to Discord:**
-
-[<img width=64em src=https://matrix.org/images/matrix-favicon.svg>](https://matrix.to/#/#uad-ng:matrix.org)
-
 ## Friends
 
 Several projects integrate with or depend on UAD-ng's data and tools:

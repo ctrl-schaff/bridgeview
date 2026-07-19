@@ -523,6 +523,30 @@ dependencies = [
 ]
 
 [[package]]
+name = "bridgeview"
+version = "1.2.0"
+dependencies = [
+ "chrono",
+ "csv",
+ "dark-light",
+ "dirs",
+ "embed-resource",
+ "fern",
+ "flate2",
+ "iced",
+ "image",
+ "log",
+ "retry",
+ "rfd",
+ "serde",
+ "serde_json",
+ "tar",
+ "toml",
+ "ureq",
+ "win32console",
+]
+
+[[package]]
 name = "built"
 version = "0.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4244,30 +4268,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d2df906b07856748fa3f6e0ad0cbaa047052d4a7dd609e231c4f72cee8c36f31"
 dependencies = [
  "core_maths",
-]
-
-[[package]]
-name = "uad-ng"
-version = "1.2.0"
-dependencies = [
- "chrono",
- "csv",
- "dark-light",
- "dirs",
- "embed-resource",
- "fern",
- "flate2",
- "iced",
- "image",
- "log",
- "retry",
- "rfd",
- "serde",
- "serde_json",
- "tar",
- "toml",
- "ureq",
- "win32console",
 ]
 
 [[package]]

@@ -1,21 +1,20 @@
 [package]
-name = "uad-ng"
+name = "bridgeview"
 description = "A cross-platform GUI debloater for android devices"
 version = "1.2.0"
 authors = ["Universal-Debloater-Alliance"]
 license = "GPL-3.0"
-homepage = "https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation"
-repository = "https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation"
+homepage = "https://github.com/ctrl-schaff/bridgeview"
+repository = "https://github.com/ctrl-schaff/bridgeview"
 readme = "README.md"
-keywords = ["debloater", "android", "adb", "privacy", "bloatware"]
+keywords = ["android", "adb", "backup", "sms", "mms", "viewer"]
 categories = ["gui"]
 edition = "2024"
 
 [features]
-default = ["wgpu", "self-update", "img"]
+default = ["wgpu", "img"]
+# wgpu = ["wgpu"] # Iced/wgpu is default
 wgpu = [] # Iced/wgpu is default
-self-update = ["flate2", "tar"]
-no-self-update = []
 img = ["image", "iced/image"]
 
 [dependencies]
@@ -32,7 +31,7 @@ toml = "^0"
 dirs = "^6"
 ureq = { version = "3", features = ["json"] }
 retry = "^2.0.0"
-iced = { version = "=0.14.0", features = ["advanced"] }
+iced = { version = "=0.14.0", features = ["advanced", "image"] }
 image = { version = "0.25", optional = true }
 rfd = "^0.17.1"
 csv = "^1.3"
