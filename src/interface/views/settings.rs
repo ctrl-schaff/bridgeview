@@ -6,7 +6,7 @@ use crate::core::{
 };
 use crate::interface::theme::ApplicationTheme;
 use crate::interface::{style, widgets::modal::Modal};
-use iced::widget::{Container, Space};
+use iced::widget::Space;
 use iced::widget::{button, checkbox, column, container, radio, row, scrollable, text};
 use iced::{Alignment, Element, Length, Renderer, Task};
 use std::path::PathBuf;

@@ -1,6 +1,6 @@
 use iced;
-use iced::widget::{Container, Text, Tooltip};
-use iced::widget::{container, text, tooltip};
+use iced::widget::text;
+use iced::widget::{Container, Text};
 
 use crate::interface::application::Message as ApplicationMessage;
 use crate::interface::theme::ApplicationTheme;

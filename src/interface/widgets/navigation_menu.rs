@@ -4,10 +4,8 @@ use crate::interface::icons::{reload_icon, settings_icon};
 use crate::interface::theme::ApplicationTheme;
 
 use iced::widget::{Button, Row, Space};
-use iced::widget::{button, container, pick_list};
+use iced::widget::{container, pick_list};
 use iced::{Alignment, Element, Font, Length, Renderer, font};
-
-use std::sync::Arc;
 
 pub const ICONS: Font = Font {
     family: font::Family::Name("icomoon"),
