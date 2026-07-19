@@ -2,23 +2,23 @@
     non_snake_case,
     clippy::trivially_copy_pass_by_ref,
     clippy::wildcard_imports,
-    reason = "Iced style modules use PascalCase and &Theme; wildcard for local convenience"
+    reason = "Iced style modules use PascalCase and &ApplicationTheme; wildcard for local convenience"
 )]
-use crate::core::theme::{ColorPalette, Theme};
+use crate::interface::theme::{ApplicationTheme, ColorPalette};
 use iced::widget::{
     button, checkbox, container, overlay, pick_list, radio, scrollable, text, text_editor,
     text_input,
 };
 use iced::{Background, Border, Color, Shadow};
 
-// Implement theming catalogs for our custom `Theme` so generic widgets
-// like `Button<'_, Message, Theme, Renderer>` compile under iced 0.13.
+// Implement theming catalogs for our custom `ApplicationTheme` so generic widgets
+// like `Button<'_, Message, ApplicationTheme, Renderer>` compile under iced 0.13.
 
-impl button::Catalog for Theme {
-    type Class<'a> = button::StyleFn<'a, Theme>;
+impl button::Catalog for ApplicationTheme {
+    type Class<'a> = button::StyleFn<'a, ApplicationTheme>;
 
     fn default<'a>() -> <Self as button::Catalog>::Class<'a> {
-        Box::new(|t: &Theme, s: button::Status| Button::Primary(t, s))
+        Box::new(|t: &ApplicationTheme, s: button::Status| Button::Primary(t, s))
     }
 
     fn style(
@@ -30,11 +30,11 @@ impl button::Catalog for Theme {
     }
 }
 
-impl checkbox::Catalog for Theme {
-    type Class<'a> = checkbox::StyleFn<'a, Theme>;
+impl checkbox::Catalog for ApplicationTheme {
+    type Class<'a> = checkbox::StyleFn<'a, ApplicationTheme>;
 
     fn default<'a>() -> <Self as checkbox::Catalog>::Class<'a> {
-        Box::new(|t: &Theme, s: checkbox::Status| CheckBox::SettingsEnabled(t, s))
+        Box::new(|t: &ApplicationTheme, s: checkbox::Status| CheckBox::SettingsEnabled(t, s))
     }
 
     fn style(
@@ -46,11 +46,11 @@ impl checkbox::Catalog for Theme {
     }
 }
 
-impl container::Catalog for Theme {
-    type Class<'a> = container::StyleFn<'a, Theme>;
+impl container::Catalog for ApplicationTheme {
+    type Class<'a> = container::StyleFn<'a, ApplicationTheme>;
 
     fn default<'a>() -> <Self as container::Catalog>::Class<'a> {
-        Box::new(|t: &Theme| Container::Background(t))
+        Box::new(|t: &ApplicationTheme| Container::Background(t))
     }
 
     fn style(&self, class: &<Self as container::Catalog>::Class<'_>) -> container::Style {
@@ -58,11 +58,11 @@ impl container::Catalog for Theme {
     }
 }
 
-impl scrollable::Catalog for Theme {
-    type Class<'a> = scrollable::StyleFn<'a, Theme>;
+impl scrollable::Catalog for ApplicationTheme {
+    type Class<'a> = scrollable::StyleFn<'a, ApplicationTheme>;
 
     fn default<'a>() -> <Self as scrollable::Catalog>::Class<'a> {
-        Box::new(|t: &Theme, s: scrollable::Status| Scrollable::Description(t, s))
+        Box::new(|t: &ApplicationTheme, s: scrollable::Status| Scrollable::Description(t, s))
     }
 
     fn style(
@@ -74,11 +74,11 @@ impl scrollable::Catalog for Theme {
     }
 }
 
-impl text::Catalog for Theme {
-    type Class<'a> = text::StyleFn<'a, Theme>;
+impl text::Catalog for ApplicationTheme {
+    type Class<'a> = text::StyleFn<'a, ApplicationTheme>;
 
     fn default<'a>() -> <Self as text::Catalog>::Class<'a> {
-        Box::new(|t: &Theme| Text::Default(t))
+        Box::new(|t: &ApplicationTheme| Text::Default(t))
     }
 
     fn style(&self, class: &<Self as text::Catalog>::Class<'_>) -> text::Style {
@@ -88,11 +88,11 @@ impl text::Catalog for Theme {
 
 // Additional catalogs required by Iced 0.13 generic theming
 
-impl text_input::Catalog for Theme {
-    type Class<'a> = text_input::StyleFn<'a, Theme>;
+impl text_input::Catalog for ApplicationTheme {
+    type Class<'a> = text_input::StyleFn<'a, ApplicationTheme>;
 
     fn default<'a>() -> <Self as text_input::Catalog>::Class<'a> {
-        Box::new(|t: &Theme, s: text_input::Status| {
+        Box::new(|t: &ApplicationTheme, s: text_input::Status| {
             let p = t.palette();
 
             let active = text_input::Style {
@@ -166,11 +166,11 @@ impl text_input::Catalog for Theme {
     }
 }
 
-impl pick_list::Catalog for Theme {
-    type Class<'a> = pick_list::StyleFn<'a, Theme>;
+impl pick_list::Catalog for ApplicationTheme {
+    type Class<'a> = pick_list::StyleFn<'a, ApplicationTheme>;
 
     fn default<'a>() -> <Self as pick_list::Catalog>::Class<'a> {
-        Box::new(|t: &Theme, s: pick_list::Status| {
+        Box::new(|t: &ApplicationTheme, s: pick_list::Status| {
             let p = t.palette();
             let border_color = match s {
                 pick_list::Status::Hovered => p.normal.primary,
@@ -202,11 +202,11 @@ impl pick_list::Catalog for Theme {
     }
 }
 
-impl overlay::menu::Catalog for Theme {
-    type Class<'a> = overlay::menu::StyleFn<'a, Theme>;
+impl overlay::menu::Catalog for ApplicationTheme {
+    type Class<'a> = overlay::menu::StyleFn<'a, ApplicationTheme>;
 
     fn default<'a>() -> <Self as overlay::menu::Catalog>::Class<'a> {
-        Box::new(|t: &Theme| {
+        Box::new(|t: &ApplicationTheme| {
             let p = t.palette();
             overlay::menu::Style {
                 text_color: p.bright.surface,
@@ -228,11 +228,11 @@ impl overlay::menu::Catalog for Theme {
     }
 }
 
-impl radio::Catalog for Theme {
-    type Class<'a> = radio::StyleFn<'a, Theme>;
+impl radio::Catalog for ApplicationTheme {
+    type Class<'a> = radio::StyleFn<'a, ApplicationTheme>;
 
     fn default<'a>() -> <Self as radio::Catalog>::Class<'a> {
-        Box::new(|t: &Theme, s: radio::Status| {
+        Box::new(|t: &ApplicationTheme, s: radio::Status| {
             let p = t.palette();
             let active = radio::Style {
                 background: Color::TRANSPARENT.into(),
@@ -261,11 +261,11 @@ impl radio::Catalog for Theme {
     }
 }
 
-impl text_editor::Catalog for Theme {
-    type Class<'a> = text_editor::StyleFn<'a, Theme>;
+impl text_editor::Catalog for ApplicationTheme {
+    type Class<'a> = text_editor::StyleFn<'a, ApplicationTheme>;
 
     fn default<'a>() -> <Self as text_editor::Catalog>::Class<'a> {
-        Box::new(|t: &Theme, _s: text_editor::Status| {
+        Box::new(|t: &ApplicationTheme, _s: text_editor::Status| {
             let p = t.palette();
             text_editor::Style {
                 background: Background::Color(p.base.foreground),
@@ -293,12 +293,12 @@ impl text_editor::Catalog for Theme {
     }
 }
 
-// Rule styling for custom Theme (needed by vertical_rule)
-impl iced::widget::rule::Catalog for Theme {
-    type Class<'a> = iced::widget::rule::StyleFn<'a, Theme>;
+// Rule styling for custom ApplicationTheme (needed by vertical_rule)
+impl iced::widget::rule::Catalog for ApplicationTheme {
+    type Class<'a> = iced::widget::rule::StyleFn<'a, ApplicationTheme>;
 
     fn default<'a>() -> <Self as iced::widget::rule::Catalog>::Class<'a> {
-        Box::new(|t: &Theme| {
+        Box::new(|t: &ApplicationTheme| {
             let p = t.palette();
             iced::widget::rule::Style {
                 color: p.bright.surface,
@@ -321,11 +321,11 @@ pub mod Container {
     use super::*;
 
     #[allow(dead_code, reason = "Used by other themes or future styles")]
-    pub fn Invisible(_: &Theme) -> container::Style {
+    pub fn Invisible(_: &ApplicationTheme) -> container::Style {
         container::Style::default()
     }
 
-    pub fn Frame(theme: &Theme) -> container::Style {
+    pub fn Frame(theme: &ApplicationTheme) -> container::Style {
         let p = theme.palette();
         container::Style {
             background: Some(Background::Color(p.base.foreground)),
@@ -340,7 +340,7 @@ pub mod Container {
         }
     }
 
-    pub fn BorderedFrame(theme: &Theme) -> container::Style {
+    pub fn BorderedFrame(theme: &ApplicationTheme) -> container::Style {
         let p = theme.palette();
         container::Style {
             background: Some(Background::Color(p.base.foreground)),
@@ -356,7 +356,7 @@ pub mod Container {
     }
 
     #[allow(dead_code, reason = "Currently unused in some views")]
-    pub fn Tooltip(theme: &Theme) -> container::Style {
+    pub fn Tooltip(theme: &ApplicationTheme) -> container::Style {
         let p = theme.palette();
         container::Style {
             background: Some(Background::Color(p.base.foreground)),
@@ -371,7 +371,7 @@ pub mod Container {
         }
     }
 
-    pub fn Background(theme: &Theme) -> container::Style {
+    pub fn Background(theme: &ApplicationTheme) -> container::Style {
         let p = theme.palette();
         container::Style {
             background: Some(Background::Color(p.base.background)),
@@ -408,7 +408,7 @@ pub mod Button {
         }
     }
 
-    pub fn Primary(theme: &Theme, status: button::Status) -> button::Style {
+    pub fn Primary(theme: &ApplicationTheme, status: button::Status) -> button::Style {
         let p = theme.palette();
         let mut style = style_active_hover_disabled(p.bright.primary, p.bright.primary, status);
         if matches!(status, button::Status::Active | button::Status::Pressed) {
@@ -421,11 +421,11 @@ pub mod Button {
         dead_code,
         reason = "Alias kept for semantic clarity in some call-sites"
     )]
-    pub fn SelfUpdate(theme: &Theme, status: button::Status) -> button::Style {
+    pub fn SelfUpdate(theme: &ApplicationTheme, status: button::Status) -> button::Style {
         Primary(theme, status)
     }
 
-    pub fn RestorePackage(theme: &Theme, status: button::Status) -> button::Style {
+    pub fn RestorePackage(theme: &ApplicationTheme, status: button::Status) -> button::Style {
         let p = theme.palette();
         let mut style = style_active_hover_disabled(p.bright.secondary, p.bright.secondary, status);
         if matches!(status, button::Status::Active | button::Status::Pressed) {
@@ -441,74 +441,8 @@ pub mod Button {
         style
     }
 
-    pub fn UninstallPackage(theme: &Theme, status: button::Status) -> button::Style {
-        let p = theme.palette();
-        let mut style = style_active_hover_disabled(p.bright.error, p.bright.error, status);
-        if matches!(status, button::Status::Active | button::Status::Pressed) {
-            style.background = Some(Background::Color(p.base.foreground));
-        }
-        style
-    }
-
-    #[allow(
-        dead_code,
-        reason = "Style exposed for disabled state buttons in some contexts"
-    )]
-    pub fn Unavailable(theme: &Theme, status: button::Status) -> button::Style {
-        UninstallPackage(theme, status)
-    }
-
-    pub fn NormalPackage(theme: &Theme, status: button::Status) -> button::Style {
-        let p = theme.palette();
-        match status {
-            button::Status::Hovered => button::Style {
-                background: Some(Background::Color(Color {
-                    a: 0.25,
-                    ..p.normal.primary
-                })),
-                text_color: p.bright.surface,
-                border: Border {
-                    color: p.base.background,
-                    width: 0.0,
-                    radius: 5.0.into(),
-                },
-                shadow: Shadow::default(),
-                snap: true,
-            },
-            _ => button::Style {
-                background: Some(Background::Color(p.base.foreground)),
-                text_color: p.bright.surface,
-                border: Border {
-                    color: p.base.background,
-                    width: 0.0,
-                    radius: 5.0.into(),
-                },
-                shadow: Shadow::default(),
-                snap: true,
-            },
-        }
-    }
-
-    pub fn SelectedPackage(theme: &Theme, _status: button::Status) -> button::Style {
-        let p = theme.palette();
-        button::Style {
-            background: Some(Background::Color(Color {
-                a: 0.25,
-                ..p.normal.primary
-            })),
-            text_color: p.bright.primary,
-            border: Border {
-                color: p.normal.primary,
-                width: 0.0,
-                radius: 5.0.into(),
-            },
-            shadow: Shadow::default(),
-            snap: true,
-        }
-    }
-
     #[allow(dead_code, reason = "Used in views where buttons must be invisible")]
-    pub fn Hidden(_: &Theme, _: button::Status) -> button::Style {
+    pub fn Hidden(_: &ApplicationTheme, _: button::Status) -> button::Style {
         button::Style {
             background: Some(Background::Color(Color::TRANSPARENT)),
             text_color: Color::TRANSPARENT,
@@ -605,21 +539,9 @@ pub mod Scrollable {
         }
     }
 
-    pub fn Description(theme: &Theme, _status: scrollable::Status) -> scrollable::Style {
+    pub fn Description(theme: &ApplicationTheme, _status: scrollable::Status) -> scrollable::Style {
         let p = theme.palette();
         let (v, h) = rails(p.normal.surface);
-        scrollable::Style {
-            container: container::Style::default(),
-            vertical_rail: v,
-            horizontal_rail: h,
-            gap: Some(Background::Color(Color::TRANSPARENT)),
-            auto_scroll: autoscroll(p),
-        }
-    }
-
-    pub fn Packages(theme: &Theme, _status: scrollable::Status) -> scrollable::Style {
-        let p = theme.palette();
-        let (v, h) = rails(p.base.foreground);
         scrollable::Style {
             container: container::Style::default(),
             vertical_rail: v,
@@ -633,38 +555,7 @@ pub mod Scrollable {
 pub mod CheckBox {
     use super::*;
 
-    pub fn PackageEnabled(theme: &Theme, _status: checkbox::Status) -> checkbox::Style {
-        let p = theme.palette();
-        checkbox::Style {
-            background: Background::Color(p.base.background),
-            icon_color: p.bright.primary,
-            border: Border {
-                color: p.base.background,
-                width: 1.0,
-                radius: 5.0.into(),
-            },
-            text_color: Some(p.bright.surface),
-        }
-    }
-
-    pub fn PackageDisabled(theme: &Theme, _status: checkbox::Status) -> checkbox::Style {
-        let p = theme.palette();
-        checkbox::Style {
-            background: Background::Color(Color {
-                a: 0.55,
-                ..p.base.background
-            }),
-            icon_color: p.bright.primary,
-            border: Border {
-                color: p.normal.primary,
-                width: 1.0,
-                radius: 5.0.into(),
-            },
-            text_color: Some(p.normal.primary),
-        }
-    }
-
-    pub fn SettingsEnabled(theme: &Theme, _status: checkbox::Status) -> checkbox::Style {
+    pub fn SettingsEnabled(theme: &ApplicationTheme, _status: checkbox::Status) -> checkbox::Style {
         let p = theme.palette();
         checkbox::Style {
             background: Background::Color(p.base.background),
@@ -678,7 +569,10 @@ pub mod CheckBox {
         }
     }
 
-    pub fn SettingsDisabled(theme: &Theme, _status: checkbox::Status) -> checkbox::Style {
+    pub fn SettingsDisabled(
+        theme: &ApplicationTheme,
+        _status: checkbox::Status,
+    ) -> checkbox::Style {
         let p = theme.palette();
         checkbox::Style {
             background: Background::Color(p.base.foreground),
@@ -696,26 +590,26 @@ pub mod CheckBox {
 pub mod Text {
     use super::*;
 
-    pub fn Default(theme: &Theme) -> text::Style {
+    pub fn Default(theme: &ApplicationTheme) -> text::Style {
         let _ = theme;
         text::Style::default()
     }
 
-    pub fn Ok(theme: &Theme) -> text::Style {
+    pub fn Ok(theme: &ApplicationTheme) -> text::Style {
         let p = theme.palette();
         text::Style {
             color: Some(p.bright.secondary),
         }
     }
 
-    pub fn Danger(theme: &Theme) -> text::Style {
+    pub fn Danger(theme: &ApplicationTheme) -> text::Style {
         let p = theme.palette();
         text::Style {
             color: Some(p.bright.error),
         }
     }
 
-    pub fn Commentary(theme: &Theme) -> text::Style {
+    pub fn Commentary(theme: &ApplicationTheme) -> text::Style {
         let p = theme.palette();
         text::Style {
             color: Some(p.normal.surface),
@@ -726,8 +620,8 @@ pub mod Text {
         dead_code,
         reason = "Convenience factory used by dynamic text coloring"
     )]
-    pub fn Color(c: Color) -> impl Fn(&Theme) -> text::Style {
-        move |_t: &Theme| text::Style { color: Some(c) }
+    pub fn Color(c: Color) -> impl Fn(&ApplicationTheme) -> text::Style {
+        move |_t: &ApplicationTheme| text::Style { color: Some(c) }
     }
 }
 
@@ -738,7 +632,7 @@ mod tests {
 
     #[test]
     fn test_palette() {
-        let palette = Theme::default().palette();
+        let palette = ApplicationTheme::default().palette();
 
         assert_ne!(palette.base.background, palette.base.foreground);
         assert_ne!(palette.normal.primary, Color::BLACK);

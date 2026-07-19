@@ -3,6 +3,8 @@ use iced::theme::{self, Mode, Palette, Style};
 use iced::{Color, color};
 use std::sync::LazyLock;
 
+use serde::{Deserialize, Serialize};
+
 /*
 In-memory caching.
 This fixes the perf bug
@@ -15,9 +17,9 @@ at the cost of requiring a restart to update the palette.
 pub static OS_COLOR_SCHEME: LazyLock<dark_light::Mode> =
     LazyLock::new(|| dark_light::detect().unwrap_or(dark_light::Mode::Unspecified));
 
-#[derive(Default, Debug, PartialEq, Eq, Copy, Clone)]
+#[derive(Default, Debug, Deserialize, Serialize, PartialEq, Eq, Copy, Clone)]
 /// Color scheme
-pub enum Theme {
+pub enum ApplicationTheme {
     #[default]
     /// `Dark` or `Light`, according to `dark_light`
     Auto,
@@ -59,7 +61,7 @@ pub struct ColorPalette {
     pub bright: BrightColors,
 }
 
-impl Theme {
+impl ApplicationTheme {
     pub const ALL: [Self; 4] = [Self::Auto, Self::Lupin, Self::Dark, Self::Light];
 
     #[allow(
@@ -136,7 +138,7 @@ impl Theme {
     }
 }
 
-impl std::fmt::Display for Theme {
+impl std::fmt::Display for ApplicationTheme {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(
             f,
@@ -151,7 +153,7 @@ impl std::fmt::Display for Theme {
     }
 }
 
-impl theme::Base for Theme {
+impl theme::Base for ApplicationTheme {
     fn default(preference: Mode) -> Self {
         match preference {
             Mode::Light => Self::Light,
@@ -205,5 +207,16 @@ impl theme::Base for Theme {
             Self::Lupin => "Lupin",
             Self::Auto => "Auto",
         }
+    }
+}
+
+pub fn string_to_theme(theme: &str) -> ApplicationTheme {
+    match theme {
+        "Dark" => ApplicationTheme::Dark,
+        "Light" => ApplicationTheme::Light,
+        "Lupin" => ApplicationTheme::Lupin,
+        // Auto uses `Display`, so it doesn't have a canonical repr
+        t if t.starts_with("Auto") => ApplicationTheme::Auto,
+        _ => ApplicationTheme::default(),
     }
 }

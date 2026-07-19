@@ -1,8 +1,11 @@
 #![windows_subsystem = "windows"]
-#[macro_use]
+
 extern crate log;
 
-use crate::core::utils::setup_uad_dir;
+mod core;
+mod interface;
+
+use core::utils::setup_uad_dir;
 use fern::{
     FormatCallback,
     colors::{Color, ColoredLevelConfig},
@@ -10,9 +13,6 @@ use fern::{
 use log::Record;
 use std::sync::LazyLock;
 use std::{fmt::Arguments, fs::OpenOptions, path::PathBuf};
-
-mod core;
-mod gui;
 
 static CONFIG_DIR: LazyLock<PathBuf> =
     LazyLock::new(|| setup_uad_dir(&dirs::config_dir().expect("Can't detect config dir")));
@@ -30,7 +30,7 @@ fn main() -> iced::Result {
     }
 
     setup_logger().expect("setup logging");
-    gui::UadGui::start()
+    interface::application::BackupApplication::start()
 }
 
 /// Sets up logging to a new file in `CACHE_DIR"/uadng.log"`

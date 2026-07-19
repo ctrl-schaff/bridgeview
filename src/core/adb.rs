@@ -38,6 +38,8 @@
 //! For comprehensive info about ADB,
 //! [see this](https://android.googlesource.com/platform/packages/modules/adb/+/refs/heads/master/docs/)
 
+use log;
+
 use serde::{Deserialize, Serialize};
 
 #[cfg(target_os = "windows")]
@@ -77,8 +79,8 @@ fn is_version_triple(s: &str) -> bool {
 ///
 /// [More info here](https://developer.android.com/tools/adb)
 #[derive(Debug)]
-pub struct ACommand(std::process::Command);
-impl ACommand {
+pub struct AdbCommand(std::process::Command);
+impl AdbCommand {
     /// `adb` command builder
     #[must_use]
     pub fn new() -> Self {
@@ -185,7 +187,7 @@ impl ACommand {
         #[cfg(target_os = "windows")]
         let cmd = cmd.creation_flags(0x0800_0000); // do not open a cmd window
 
-        info!(
+        log::info!(
             "Ran command: adb {}",
             cmd.get_args()
                 .map(|s| s.to_str().unwrap_or_else(|| unreachable!()))
@@ -194,7 +196,7 @@ impl ACommand {
         );
         match cmd.output() {
             Err(e) => {
-                error!("ADB: {e}");
+                log::error!("ADB: {e}");
                 Err("Cannot run ADB, likely not found".to_string())
             }
             Ok(o) => {
@@ -218,7 +220,7 @@ impl ACommand {
 ///
 /// [More info](https://chromium.googlesource.com/aosp/platform/system/core/+/refs/heads/upstream/shell_and_utilities).
 #[derive(Debug)]
-pub struct ShellCommand(ACommand);
+pub struct ShellCommand(AdbCommand);
 impl ShellCommand {
     /// `pm` command builder
     pub fn pm(mut self) -> PmCommand {

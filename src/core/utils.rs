@@ -1,25 +1,14 @@
 #![warn(clippy::unwrap_used)]
 
-use crate::core::{
-    adb::{ACommand as AdbCommand, PmListPacksFlag},
-    sync::User,
-    theme::Theme,
-    uad_lists::{PackageHashMap, PackageState, Removal, UadList},
-};
-use crate::gui::widgets::package_row::PackageRow;
 use chrono::{DateTime, offset::Utc};
-use csv::Writer;
+use log::error;
 use std::{
-    collections::HashSet,
     fmt, fs,
     path::{Path, PathBuf},
 };
 
 /// Canonical shortened name of the application
-pub const NAME: &str = "UAD-ng";
-/// Full name of the application
-pub const FULL_NAME: &str = "Universal Android Debloater Next Generation";
-pub const EXPORT_FILE_NAME: &str = "selection_export.txt";
+pub const NAME: &str = "bridgeview";
 
 /// Returns `true` if `c` matches the regex `\w`
 #[inline]
@@ -66,77 +55,6 @@ pub enum Error {
     DialogClosed,
 }
 
-pub fn fetch_packages(
-    uad_lists: &PackageHashMap,
-    device_serial: &str,
-    user_id: Option<u16>,
-) -> Vec<PackageRow> {
-    let all_sys_packs = AdbCommand::new()
-        .shell(device_serial)
-        .pm()
-        .list_packages_sys(Some(PmListPacksFlag::IncludeUninstalled), user_id)
-        .unwrap_or_default();
-    let enabled_sys_packs: HashSet<String> = AdbCommand::new()
-        .shell(device_serial)
-        .pm()
-        .list_packages_sys(Some(PmListPacksFlag::OnlyEnabled), user_id)
-        .unwrap_or_default()
-        .into_iter()
-        .collect();
-    let disabled_sys_packs: HashSet<String> = AdbCommand::new()
-        .shell(device_serial)
-        .pm()
-        .list_packages_sys(Some(PmListPacksFlag::OnlyDisabled), user_id)
-        .unwrap_or_default()
-        .into_iter()
-        .collect();
-
-    let mut description;
-    let mut uad_list;
-    let mut state;
-    let mut removal;
-    let mut user_package: Vec<PackageRow> = Vec::new();
-
-    for pack_name in all_sys_packs {
-        let p_name = &pack_name;
-        state = PackageState::Uninstalled;
-        description = "[No description]: CONTRIBUTION WELCOMED";
-        uad_list = UadList::Unlisted;
-        removal = Removal::Unlisted;
-
-        if let Some(package) = uad_lists.get(p_name) {
-            if !package.description.is_empty() {
-                description = &package.description;
-            }
-            uad_list = package.list;
-            removal = package.removal;
-        }
-
-        if enabled_sys_packs.contains(p_name) {
-            state = PackageState::Enabled;
-        } else if disabled_sys_packs.contains(p_name) {
-            state = PackageState::Disabled;
-        }
-
-        let package_row =
-            PackageRow::new(p_name, state, description, uad_list, removal, false, false);
-        user_package.push(package_row);
-    }
-    user_package.sort_by_key(|a| a.name.to_lowercase());
-    user_package
-}
-
-pub fn string_to_theme(theme: &str) -> Theme {
-    match theme {
-        "Dark" => Theme::Dark,
-        "Light" => Theme::Light,
-        "Lupin" => Theme::Lupin,
-        // Auto uses `Display`, so it doesn't have a canonical repr
-        t if t.starts_with("Auto") => Theme::Auto,
-        _ => Theme::default(),
-    }
-}
-
 pub fn setup_uad_dir(dir: &Path) -> PathBuf {
     let dir = dir.join("uad");
     if let Err(e) = fs::create_dir_all(&dir) {
@@ -144,32 +62,6 @@ pub fn setup_uad_dir(dir: &Path) -> PathBuf {
         panic!("{e}");
     }
     dir
-}
-
-/// Open a directory or file with the system's default file manager.
-pub fn open_url(dir: PathBuf) {
-    const OPENER: &str = match std::env::consts::OS.as_bytes() {
-        b"windows" => "explorer",
-        b"macos" => "open",
-        // "linux"
-        _ => "xdg-open",
-    };
-    match std::process::Command::new(OPENER).arg(dir).output() {
-        Ok(o) => {
-            if !o.status.success() {
-                // Use lossy conversion for stderr - some systems (like Windows)
-                // may output non-UTF8 characters in error messages
-                let stderr = String::from_utf8_lossy(&o.stderr);
-                let stderr_trimmed = stderr.trim_end();
-                if stderr_trimmed.is_empty() {
-                    error!("Can't open URL: command failed with no error message");
-                } else {
-                    error!("Can't open the following URL: {stderr_trimmed}");
-                }
-            }
-        }
-        Err(e) => error!("Failed to run command to open the file explorer: {e}"),
-    }
 }
 
 #[rustfmt::skip]
@@ -191,22 +83,6 @@ pub fn format_diff_time_from_now(date: DateTime<Utc>) -> String {
         }
     } else {
         last_update.num_days().to_string() + " day(s) ago"
-    }
-}
-
-/// Export selected packages.
-/// File will be saved in same directory where UAD-ng is located.
-pub async fn export_selection(packages: Vec<PackageRow>) -> Result<bool, String> {
-    let selected = packages
-        .iter()
-        .filter(|p| p.selected)
-        .map(|p| p.name.clone())
-        .collect::<Vec<String>>()
-        .join("\n");
-
-    match fs::write(EXPORT_FILE_NAME, selected) {
-        Ok(()) => Ok(true),
-        Err(err) => Err(err.to_string()),
     }
 }
 
@@ -244,35 +120,6 @@ pub async fn open_folder() -> Result<PathBuf, Error> {
         .ok_or(Error::DialogClosed)?;
 
     Ok(picked_folder.path().to_owned())
-}
-
-/// Export uninstalled packages in a csv file.
-/// Exported information will contain package name and description.
-pub async fn export_packages(
-    user: User,
-    phone_packages: Vec<Vec<PackageRow>>,
-) -> Result<bool, String> {
-    let backup_file = generate_backup_name(chrono::Local::now());
-
-    let file = fs::File::create(backup_file).map_err(|err| err.to_string())?;
-    let mut wtr = Writer::from_writer(file);
-
-    wtr.write_record(["Package Name", "Description"])
-        .map_err(|err| err.to_string())?;
-
-    let uninstalled_packages: Vec<&PackageRow> = phone_packages[user.index]
-        .iter()
-        .filter(|p| p.state == PackageState::Uninstalled)
-        .collect();
-
-    for package in uninstalled_packages {
-        wtr.write_record([&package.name, &package.description.replace('\n', " ")])
-            .map_err(|err| err.to_string())?;
-    }
-
-    wtr.flush().map_err(|err| err.to_string())?;
-
-    Ok(true)
 }
 
 #[cfg(test)]

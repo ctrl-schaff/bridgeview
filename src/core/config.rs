@@ -1,8 +1,11 @@
 use crate::CACHE_DIR;
 use crate::CONFIG_DIR;
+use crate::core::sync::User;
 use crate::core::utils::DisplayablePath;
-use crate::core::{sync::User, theme::Theme};
-use crate::gui::views::settings::Settings;
+use crate::interface::theme::ApplicationTheme;
+use crate::interface::views::settings::Settings;
+
+use log::{debug, error};
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::PathBuf;
@@ -17,7 +20,7 @@ pub struct Config {
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct GeneralSettings {
-    pub theme: String,
+    pub theme: ApplicationTheme,
     pub expert_mode: bool,
     pub backup_folder: PathBuf,
 }
@@ -44,7 +47,7 @@ pub struct DeviceSettings {
 impl Default for GeneralSettings {
     fn default() -> Self {
         Self {
-            theme: Theme::default().to_string(),
+            theme: ApplicationTheme::default(),
             expert_mode: false,
             backup_folder: CACHE_DIR.join("backups"),
         }
@@ -111,7 +114,7 @@ mod tests {
         let config = Config::load_configuration_file();
         // non-deterministic
         //assert_eq!(config.devices.len(), 0);
-        assert_eq!(config.general.theme, Theme::default().to_string());
+        assert_eq!(config.general.theme, ApplicationTheme::default());
         assert!(!config.general.expert_mode);
         assert_eq!(config.general.backup_folder, CACHE_DIR.join("backups"));
     }
@@ -133,7 +136,7 @@ mod tests {
     fn test_default_config() {
         let config = Config::default();
         assert_eq!(config.devices.len(), 0);
-        assert_eq!(config.general.theme, Theme::default().to_string());
+        assert_eq!(config.general.theme, ApplicationTheme::default());
         assert!(!config.general.expert_mode);
         assert_eq!(config.general.backup_folder, CACHE_DIR.join("backups"));
     }
